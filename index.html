@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GroupWare Pro v2.0 - Enhanced</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #667eea;
+      --primary-dark: #5a67d8;
+      --secondary: #764ba2;
+      --accent: #f093fb;
+      --success: #48bb78;
+      --warning: #ed8936;
+      --danger: #f56565;
+      --info: #3182ce;
+      --dark: #2d3748;
+      --light: #f7fafc;
+      --gray: #718096;
+      --border: #e2e8f0;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--gradient-primary);
+      min-height: 100vh;
+      color: var(--dark);
+    }
+
+    header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 1rem 2rem;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .header-info {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      font-size: 0.875rem;
+      color: var(--gray);
+    }
+
+    .clock {
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    nav {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 2px solid transparent;
+      padding: 0.75rem 1.5rem;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 500;
+      color: var(--gray);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nav-btn:hover {
+      color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .nav-btn.active {
+      background: var(--gradient-primary);
+      color: white;
+      box-shadow: var(--shadow);
+    }
+
+    main {
+      max-width: 1400px;
+      margin: 2rem auto;
+      padding: 0 2rem;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: var(--shadow-lg);
+      margin-bottom: 2rem;
+    }
+
+    .tab {
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .tab.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-title {
+      font-size: 2rem;
+      margin-bottom: 2rem;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--gradient-primary);
+      color: white;
+      padding: 1.5rem;
+      border-radius: 15px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.8s;
+    }
+
+    .stat-card:hover::before {
+      left: 100%;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .stat-number {
+      font-size: 2rem;
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-change {
+      font-size: 0.75rem;
+      opacity: 0.8;
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+    }
+
+    .quick-action {
+      background: white;
+      border: 2px solid var(--border);
+      padding: 1rem;
+      border-radius: 15px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      color: var(--dark);
+    }
+
+    .quick-action:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .quick-action-icon {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .weather-widget {
+      background: linear-gradient(135deg, #74b9ff, #0984e3);
+      color: white;
+      padding: 1.5rem;
+      border-radius: 15px;
+      text-align: center;
+    }
+
+    .weather-temp {
+      font-size: 2rem;
+      font-weight: bold;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 300px;
+      background: white;
+      border-radius: 15px;
+      padding: 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group label {
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--dark);
+    }
+
+    .form-input {
+      padding: 0.75rem;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      background: white;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .btn {
+      background: var(--gradient-primary);
+      color: white;
+      border: none;
+      padding: 0.75rem 2rem;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, var(--gray), #4a5568);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, var(--success), #38a169);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, var(--danger), #e53e3e);
+    }
+
+    .btn-warning {
+      background: linear-gradient(135deg, var(--warning), #dd6b20);
+    }
+
+    .btn-small {
+      padding: 0.5rem 1rem;
+      font-size: 0.875rem;
+    }
+
+    .view-selector {
+      display: flex;
+      gap: 0.5rem;
+      margin: 1rem 0;
+      padding: 0.5rem;
+      background: var(--light);
+      border-radius: 15px;
+      border: 2px solid var(--border);
+    }
+
+    .view-btn {
+      background: transparent;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+
+    .view-btn.active {
+      background: var(--primary);
+      color: white;
+      box-shadow: var(--shadow);
+    }
+
+    .schedule-item {
+      background: white;
+      border-radius: 15px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
+      border-left: 4px solid var(--primary);
+      transition: all 0.3s ease;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .schedule-item:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .schedule-item.high-priority {
+      border-left-color: var(--danger);
+    }
+
+    .schedule-item.medium-priority {
+      border-left-color: var(--warning);
+    }
+
+    .schedule-item.low-priority {
+      border-left-color: var(--success);
+    }
+
+    .schedule-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 1rem;
+    }
+
+    .schedule-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .schedule-category {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 15px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: white;
+      margin-bottom: 0.5rem;
+    }
+
+    .category-work { background: var(--primary); }
+    .category-meeting { background: var(--warning); }
+    .category-personal { background: var(--success); }
+    .category-other { background: var(--gray); }
+
+    .schedule-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .calendar-week {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .day-column {
+      background: white;
+      border-radius: 10px;
+      padding: 1rem;
+      min-height: 300px;
+      box-shadow: var(--shadow);
+      transition: all 0.3s ease;
+    }
+
+    .day-column:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .day-header {
+      font-weight: 600;
+      text-align: center;
+      padding: 0.5rem;
+      background: var(--primary);
+      color: white;
+      border-radius: 5px;
+      margin-bottom: 1rem;
+    }
+
+    .board-post {
+      background: white;
+      border-radius: 15px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
+      transition: all 0.3s ease;
+      border-left: 4px solid var(--accent);
+    }
+
+    .board-post:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .board-post-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .board-post-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .board-post-meta {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .board-post-author {
+      background: var(--accent);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 15px;
+      font-size: 0.875rem;
+    }
+
+    .board-post-category {
+      padding: 0.25rem 0.75rem;
+      border-radius: 15px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: white;
+    }
+
+    .board-post-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .action-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--gray);
+      font-size: 0.875rem;
+      padding: 0.5rem;
+      border-radius: 5px;
+      transition: all 0.3s ease;
+    }
+
+    .action-btn:hover {
+      background: var(--light);
+      color: var(--primary);
+    }
+
+    .action-btn.liked {
+      color: var(--danger);
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: white;
+      border-radius: 15px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .file-item:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .file-icon {
+      width: 50px;
+      height: 50px;
+      background: var(--primary);
+      color: white;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .file-info {
+      flex: 1;
+    }
+
+    .file-name {
+      font-weight: 600;
+      color: var(--dark);
+      margin-bottom: 0.25rem;
+    }
+
+    .file-meta {
+      color: var(--gray);
+      font-size: 0.875rem;
+      display: flex;
+      gap: 1rem;
+    }
+
+    .file-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .folder-item {
+      background: linear-gradient(135deg, #ffeaa7, #fdcb6e);
+      color: var(--dark);
+    }
+
+    .folder-item .file-icon {
+      background: transparent;
+      color: var(--dark);
+    }
+
+    .faq-item {
+      background: white;
+      border-radius: 15px;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .faq-question {
+      padding: 1.5rem;
+      cursor: pointer;
+      font-weight: 600;
+      background: var(--light);
+      transition: all 0.3s ease;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .faq-question:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    .faq-answer {
+      padding: 1.5rem;
+      color: var(--dark);
+      line-height: 1.6;
+      display: none;
+    }
+
+    .faq-item.active .faq-answer {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .faq-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(5px);
+      z-index: 1000;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .modal.show {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 20px;
+      padding: 2rem;
+      max-width: 600px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: scale(0.9) translateY(50px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .modal-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .close-btn {
+      background: var(--danger);
+      color: white;
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      transition: all 0.3s ease;
+    }
+
+    .close-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 2px solid var(--border);
+      border-radius: 50px;
+      font-size: 1rem;
+      margin-bottom: 2rem;
+      background: white;
+      transition: all 0.3s ease;
+    }
+
+    .search-box:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      overflow-x: auto;
+    }
+
+    .filter-tab {
+      background: var(--light);
+      border: 2px solid var(--border);
+      padding: 0.5rem 1rem;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+      font-size: 0.875rem;
+    }
+
+    .filter-tab.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: var(--gray);
+    }
+
+    .empty-state-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+    }
+
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: var(--success);
+      color: white;
+      padding: 1rem 1.5rem;
+      border-radius: 10px;
+      box-shadow: var(--shadow-lg);
+      transform: translateX(400px);
+      transition: all 0.3s ease;
+      z-index: 1000;
+    }
+
+    .notification.show {
+      transform: translateX(0);
+    }
+
+    .notification.error {
+      background: var(--danger);
+    }
+
+    .notification.warning {
+      background: var(--warning);
+    }
+
+    .tag {
+      display: inline-block;
+      background: var(--light);
+      color: var(--primary);
+      padding: 0.25rem 0.75rem;
+      border-radius: 15px;
+      font-size: 0.75rem;
+      margin: 0.25rem;
+    }
+
+    .progress-bar {
+      background: var(--light);
+      border-radius: 10px;
+      overflow: hidden;
+      height: 8px;
+      margin: 0.5rem 0;
+    }
+
+    .progress-fill {
+      background: var(--gradient-primary);
+      height: 100%;
+      border-radius: 10px;
+      transition: width 0.3s ease;
+    }
+
+    @media (max-width: 768px) {
+      .header-content {
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .header-info {
+        order: -1;
+      }
+
+      nav {
+        overflow-x: auto;
+        padding-bottom: 0.5rem;
+      }
+
+      .form-grid, .stats-grid, .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .calendar-week {
+        grid-template-columns: 1fr;
+      }
+
+      main {
+        padding: 0 1rem;
+      }
+
+      .container {
+        padding: 1rem;
+      }
+
+      .modal-content {
+        width: 95%;
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <div class="logo">🚀 GroupWare Pro v2.0</div>
+      <div class="header-info">
+        <div class="clock" id="current-time"></div>
+        <div id="current-date"></div>
+        <div>👤 山田太郎</div>
+      </div>
+      <nav>
+        <button class="nav-btn active" onclick="switchTab('dashboard')">📊 ダッシュボード</button>
+        <button class="nav-btn" onclick="switchTab('schedule')">📅 スケジュール</button>
+        <button class="nav-btn" onclick="switchTab('board')">📢 掲示板</button>
+        <button class="nav-btn" onclick="switchTab('files')">📁 ファイル共有</button>
+        <button class="nav-btn" onclick="switchTab('faq')">❓ FAQ</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ダッシュボード -->
+    <section id="dashboard" class="tab active">
+      <div class="container">
+        <h2 class="section-title">📊 ダッシュボード</h2>
+        
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-number" id="schedule-count">0</div>
+            <div>今日の予定</div>
+            <div class="stat-change">+2 今週</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="board-count">0</div>
+            <div>未読投稿</div>
+            <div class="stat-change">+5 新着</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="file-count">8</div>
+            <div>共有ファイル</div>
+            <div class="stat-change">+1 今日</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number" id="task-count">12</div>
+            <div>進行中タスク</div>
+            <div class="stat-change">85% 完了</div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div>
+            <h3 style="margin-bottom: 1rem; color: var(--primary);">⚡ クイックアクション</h3>
+            <div class="quick-actions">
+              <div class="quick-action" onclick="switchTab('schedule'); document.getElementById('schedule-form').scrollIntoView();">
+                <div class="quick-action-icon">📅</div>
+                <div>予定追加</div>
+              </div>
+              <div class="quick-action" onclick="switchTab('board'); document.getElementById('board-form').scrollIntoView();">
+                <div class="quick-action-icon">📝</div>
+                <div>投稿作成</div>
+              </div>
+              <div class="quick-action" onclick="switchTab('files'); document.getElementById('file-input').click();">
+                <div class="quick-action-icon">📤</div>
+                <div>ファイル共有</div>
+              </div>
+              <div class="quick-action" onclick="showReports()">
+                <div class="quick-action-icon">📊</div>
+                <div>レポート</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="weather-widget">
+            <div>📍 東京</div>
+            <div class="weather-temp">24°C</div>
+            <div>☀️ 晴れ</div>
+            <div style="font-size: 0.875rem; opacity: 0.8; margin-top: 0.5rem;">
+              湿度: 65% | 風速: 3m/s
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div>
+            <h3 style="margin-bottom: 1rem; color: var(--primary);">📈 活動統計</h3>
+            <div class="chart-container">
+              <canvas id="activityChart"></canvas>
+            </div>
+          </div>
+          
+          <div>
+            <h3 style="margin-bottom: 1rem; color: var(--primary);">🔥 今日の予定</h3>
+            <div id="today-schedules">
+              <div class="empty-state">
+                <div class="empty-state-icon">📅</div>
+                <p>今日の予定はありません</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div>
+            <h3 style="margin-bottom: 1rem; color: var(--primary);">📢 最新の投稿</h3>
+            <div id="recent-posts">
+              <div class="empty-state">
+                <div class="empty-state-icon">📝</div>
+                <p>投稿がありません</p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 style="margin-bottom: 1rem; color: var(--primary);">⏰ 締切アラート</h3>
+            <div id="deadline-alerts">
+              <div class="schedule-item high-priority">
+                <div class="schedule-title">プロジェクト企画書提出</div>
+                <div style="color: var(--danger); font-weight: 600;">⚠️ 明日締切</div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: 75%">
